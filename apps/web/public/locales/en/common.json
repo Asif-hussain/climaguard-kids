@@ -1,0 +1,82 @@
+{
+  "app": {
+    "name": "ClimateGuard Kids",
+    "description": "Real-time climate and health risk monitoring for children",
+    "tagline": "Protecting children from climate risks"
+  },
+  "navigation": {
+    "dashboard": "Dashboard",
+    "alerts": "Alerts",
+    "locations": "Locations",
+    "guidance": "Guidance",
+    "school": "School",
+    "copilot": "AI Assistant",
+    "settings": "Settings",
+    "profile": "Profile",
+    "logout": "Logout"
+  },
+  "loading": "Loading...",
+  "error": "Error",
+  "success": "Success",
+  "warning": "Warning",
+  "info": "Information",
+  "save": "Save",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "edit": "Edit",
+  "back": "Back",
+  "next": "Next",
+  "previous": "Previous",
+  "confirm": "Confirm",
+  "close": "Close",
+  "add": "Add",
+  "remove": "Remove",
+  "search": "Search",
+  "filter": "Filter",
+  "clear": "Clear",
+  "refresh": "Refresh",
+  "offline": "Offline",
+  "online": "Online",
+  "retry": "Retry",
+  "time": {
+    "now": "Now",
+    "justNow": "Just now",
+    "minutesAgo": "{{count}} minutes ago",
+    "hoursAgo": "{{count}} hours ago",
+    "daysAgo": "{{count}} days ago",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "tomorrow": "Tomorrow"
+  },
+  "units": {
+    "temperature": "°C",
+    "humidity": "%",
+    "windSpeed": "km/h",
+    "aqi": "AQI",
+    "pm25": "µg/m³",
+    "distance": "km",
+    "percentage": "%"
+  },
+  "errors": {
+    "generic": "Something went wrong",
+    "networkError": "Network error. Please check your connection.",
+    "unauthorized": "Unauthorized. Please login again.",
+    "forbidden": "You don't have permission to access this.",
+    "notFound": "Page not found",
+    "serverError": "Server error. Please try again later.",
+    "offline": "You are offline. Some features may not work.",
+    "validation": {
+      "email": "Please enter a valid email address",
+      "password": "Password is too weak",
+      "required": "This field is required",
+      "minLength": "Minimum {{count}} characters required",
+      "maxLength": "Maximum {{count}} characters allowed"
+    }
+  },
+  "alerts": {
+    "noAlerts": "No active alerts",
+    "readAll": "Mark all as read",
+    "archiveAll": "Archive all",
+    "deleteConfirm": "Are you sure you want to delete this alert?"
+  }
+}

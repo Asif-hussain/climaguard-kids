@@ -1,0 +1,295 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  firstName     String
+  lastName      String
+  passwordHash  String
+  phone         String?
+  avatar        String?
+  role          String    @default("user")
+  status        String    @default("active")
+  preferences   Json?
+  lastLogin     DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+
+  organization  Organization?
+  locations     Location[]
+  alerts        Alert[]
+  notifications Notification[]
+  auditLogs     AuditLog[]
+  healthData    HealthData[]
+
+  @@index([email])
+  @@index([status])
+}
+
+model Organization {
+  id            String    @id @default(cuid())
+  name          String
+  description   String?
+  type          String    @default("ngo")
+  website       String?
+  phone         String?
+  address       String?
+  logo          String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  userId        String    @unique
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  locations     Location[]
+  schools       School[]
+  invitations   Invitation[]
+
+  @@index([type])
+}
+
+model Location {
+  id            String    @id @default(cuid())
+  name          String
+  city          String
+  region        String?
+  country       String
+  latitude      Float?
+  longitude     Float?
+  altitude      Int?
+  climateZone   String
+  isFavorite    Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orgId         String?
+  organization  Organization? @relation(fields: [orgId], references: [id])
+
+  readings      ClimateReading[]
+  forecasts     WeatherForecast[]
+  predictions   RiskPrediction[]
+  alerts        Alert[]
+  guidance      Guidance[]
+
+  @@index([userId])
+  @@index([orgId])
+  @@index([city])
+  @@unique([userId, latitude, longitude])
+}
+
+model ClimateReading {
+  id            String    @id @default(cuid())
+  temperature   Float
+  humidity      Float
+  airQuality    Int
+  uvIndex       Float?
+  rainfall      Float?
+  windSpeed     Float?
+  recordedAt    DateTime  @default(now())
+
+  locationId    String
+  location      Location  @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@index([locationId])
+  @@index([recordedAt])
+}
+
+model WeatherForecast {
+  id                String    @id @default(cuid())
+  forecastDate      DateTime
+  condition         String
+  temperatureMin    Float
+  temperatureMax    Float
+  humidity          Float
+  windSpeed         Float
+  precipitationProb Int
+  confidence        Int       @default(85)
+  source            String    @default("openweathermap")
+  createdAt         DateTime  @default(now())
+
+  locationId        String
+  location          Location  @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@index([locationId])
+  @@index([forecastDate])
+}
+
+model RiskPrediction {
+  id                String    @id @default(cuid())
+  riskType          String
+  riskScore         Int
+  probability       Float
+  severity          String
+  expectedDate      DateTime?
+  ageGroupAffected  String[]
+  recommendations   String[]
+  lastUpdated       DateTime  @default(now())
+
+  locationId        String
+  location          Location  @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@index([locationId])
+  @@index([riskType])
+  @@index([severity])
+}
+
+model Alert {
+  id            String    @id @default(cuid())
+  title         String
+  message       String
+  severity      String
+  type          String
+  status        String    @default("active")
+  isRead        Boolean   @default(false)
+  isArchived    Boolean   @default(false)
+  actionUrl     String?
+  metadata      Json?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  locationId    String
+  location      Location  @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  notification  Notification?
+
+  @@index([userId])
+  @@index([locationId])
+  @@index([severity])
+  @@index([status])
+}
+
+model Notification {
+  id            String    @id @default(cuid())
+  channel       String
+  to            String
+  subject       String?
+  body          String
+  status        String    @default("pending")
+  sentAt        DateTime?
+  deliveredAt   DateTime?
+  failureReason String?
+  createdAt     DateTime  @default(now())
+
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  alertId       String    @unique
+  alert         Alert     @relation(fields: [alertId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+  @@index([channel])
+}
+
+model Guidance {
+  id            String    @id @default(cuid())
+  title         String
+  content       String
+  type          String
+  priority      String
+  ageGroup      String
+  actionItems   String[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  locationId    String
+  location      Location  @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@index([locationId])
+  @@index([ageGroup])
+  @@index([priority])
+}
+
+model School {
+  id            String    @id @default(cuid())
+  name          String
+  status        String    @default("open")
+  location      String
+  latitude      Float?
+  longitude     Float?
+  students      Int
+  affectedGrades String[]
+  reason        String?
+  startDate     DateTime
+  endDate       DateTime
+  lastUpdated   DateTime  @default(now())
+  createdAt     DateTime  @default(now())
+
+  orgId         String?
+  organization  Organization? @relation(fields: [orgId], references: [id])
+
+  @@index([status])
+  @@index([orgId])
+}
+
+model HealthData {
+  id            String    @id @default(cuid())
+  diseaseType   String
+  caseCount     Int
+  deathCount    Int?
+  riskLevel     String
+  ageGroup      String
+  symptoms      String[]
+  prevention    String[]
+  recordedAt    DateTime  @default(now())
+
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([diseaseType])
+  @@index([ageGroup])
+}
+
+model AIInteraction {
+  id            String    @id @default(cuid())
+  userMessage   String
+  assistantResp String
+  context       Json?
+  feedback      String?
+  createdAt     DateTime  @default(now())
+
+  @@index([createdAt])
+}
+
+model AuditLog {
+  id            String    @id @default(cuid())
+  action        String
+  resource      String
+  resourceId    String
+  changes       Json?
+  ipAddress     String?
+  userAgent     String?
+  createdAt     DateTime  @default(now())
+
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+}
+
+model Invitation {
+  id            String    @id @default(cuid())
+  email         String
+  token         String    @unique
+  status        String    @default("pending")
+  expiresAt     DateTime
+  createdAt     DateTime  @default(now())
+
+  orgId         String
+  organization  Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId])
+  @@index([email])
+}

@@ -1,0 +1,153 @@
+#cloud-config
+
+hostname: climateguard-prod
+fqdn: climateguard.app
+
+# Update system packages
+apt:
+  sources:
+    docker-official:
+      source: deb [arch=amd64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/ubuntu $RELEASE stable
+      keyid: 9DC858229FC7DD38854AE2D88D81803C0EBFCD88
+
+package_update: true
+package_upgrade: true
+
+packages:
+  - apt-transport-https
+  - ca-certificates
+  - curl
+  - gnupg
+  - lsb-release
+  - docker-ce
+  - docker-ce-cli
+  - containerd.io
+  - docker-compose-plugin
+  - git
+  - htop
+  - iotop
+  - nethogs
+  - fail2ban
+  - ufw
+  - unattended-upgrades
+  - openssh-server
+  - certbot
+  - python3-certbot-dns-cloudflare
+
+# Create deploy user
+users:
+  - name: deploy
+    gecos: Deploy User
+    shell: /bin/bash
+    sudo: ['ALL=(ALL) NOPASSWD:ALL']
+    ssh_import_id: [ubuntu]
+    lock_passwd: true
+    ssh-authorized-keys:
+      - ${SSH_PUBLIC_KEY}
+
+# Firewall configuration
+runcmd:
+  # Enable UFW
+  - ufw --force enable
+  - ufw default deny incoming
+  - ufw default allow outgoing
+  - ufw allow 22/tcp
+  - ufw allow 80/tcp
+  - ufw allow 443/tcp
+
+  # Setup fail2ban
+  - systemctl enable fail2ban
+  - systemctl start fail2ban
+
+  # Configure unattended upgrades
+  - apt-get install -y unattended-upgrades apt-listchanges
+  - dpkg-reconfigure -plow unattended-upgrades
+
+  # Clone application repository
+  - git clone ${REPO_URL} /opt/climateguard
+  - chown -R deploy:deploy /opt/climateguard
+  - cd /opt/climateguard
+
+  # Create .env file
+  - cp .env.production .env
+  - sed -i "s/\${DB_PASSWORD}/${DB_PASSWORD}/g" .env
+  - sed -i "s/\${REDIS_PASSWORD}/${REDIS_PASSWORD}/g" .env
+  - sed -i "s/\${JWT_SECRET}/${JWT_SECRET}/g" .env
+  - sed -i "s/\${JWT_REFRESH_SECRET}/${JWT_REFRESH_SECRET}/g" .env
+  - sed -i "s/\${ANTHROPIC_API_KEY}/${ANTHROPIC_API_KEY}/g" .env
+  - sed -i "s/\${OPENWEATHER_API_KEY}/${OPENWEATHER_API_KEY}/g" .env
+  - sed -i "s/\${SENTRY_API_DSN}/${SENTRY_API_DSN}/g" .env
+  - sed -i "s/\${GRAFANA_PASSWORD}/${GRAFANA_PASSWORD}/g" .env
+  - sed -i "s/\${AWS_ACCESS_KEY_ID}/${AWS_ACCESS_KEY_ID}/g" .env
+  - sed -i "s/\${AWS_SECRET_ACCESS_KEY}/${AWS_SECRET_ACCESS_KEY}/g" .env
+
+  # Setup SSL certificates
+  - bash scripts/setup-ssl.sh climateguard.app
+  - certbot certonly --non-interactive --agree-tos -m admin@climateguard.app -d climateguard.app -d www.climateguard.app --dns-cloudflare --dns-cloudflare-credentials /opt/climateguard/deploy/hetzner/cloudflare.ini
+
+  # Setup database backups
+  - mkdir -p /opt/climateguard/backups
+  - chmod +x /opt/climateguard/scripts/backup-postgres.sh
+  - echo "0 2 * * * /opt/climateguard/scripts/backup-postgres.sh" | crontab -u deploy -
+
+  # Start Docker services
+  - cd /opt/climateguard
+  - docker compose -f docker-compose.prod.yml up -d
+
+  # Wait for services to be healthy
+  - sleep 30
+  - docker compose -f docker-compose.prod.yml ps
+
+  # Run database migrations
+  - docker compose -f docker-compose.prod.yml exec -T api npx prisma migrate deploy
+
+  # Setup monitoring alerts
+  - curl -X POST http://localhost:3200/api/alert-notifications -d '{"type":"webhook"}'
+
+# Write files
+write_files:
+  - path: /opt/climateguard/deploy/hetzner/cloudflare.ini
+    owner: root:root
+    permissions: '0600'
+    content: |
+      # Cloudflare DNS API credentials
+      dns_cloudflare_email = ${CLOUDFLARE_EMAIL}
+      dns_cloudflare_api_key = ${CLOUDFLARE_API_KEY}
+
+  - path: /etc/docker/daemon.json
+    owner: root:root
+    permissions: '0644'
+    content: |
+      {
+        "log-driver": "json-file",
+        "log-opts": {
+          "max-size": "10m",
+          "max-file": "3",
+          "labels": "com.climateguard.service"
+        },
+        "storage-driver": "overlay2"
+      }
+
+  - path: /etc/systemd/system/climateguard.service
+    owner: root:root
+    permissions: '0644'
+    content: |
+      [Unit]
+      Description=ClimateGuard Application
+      After=docker.service
+      Requires=docker.service
+
+      [Service]
+      Type=forking
+      User=deploy
+      WorkingDirectory=/opt/climateguard
+      ExecStart=/usr/bin/docker compose -f docker-compose.prod.yml up -d
+      ExecStop=/usr/bin/docker compose -f docker-compose.prod.yml down
+      Restart=always
+      RestartSec=10
+
+      [Install]
+      WantedBy=multi-user.target
+
+# Output final status
+final_message: "ClimateGuard deployment completed in $UPTIME seconds"

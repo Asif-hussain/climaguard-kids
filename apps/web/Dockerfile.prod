@@ -1,0 +1,55 @@
+FROM node:20-alpine AS dependencies
+
+WORKDIR /app
+
+COPY pnpm-lock.yaml package.json ./
+COPY packages ./packages
+COPY apps/web ./apps/web
+
+RUN apk add --no-cache python3 make g++ && \
+    npm install -g pnpm && \
+    pnpm install --frozen-lockfile
+
+
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+
+ENV NEXT_TELEMETRY_DISABLED=1
+
+COPY --from=dependencies /app/node_modules ./node_modules
+COPY --from=dependencies /app/packages ./packages
+COPY --from=dependencies /app/apps/web ./apps/web
+COPY pnpm-lock.yaml package.json tsconfig.json turbo.json ./
+COPY .eslintrc.json .prettierrc.json ./
+
+RUN npm install -g pnpm && \
+    pnpm run build --filter=@climateguard/web
+
+
+FROM node:20-alpine
+
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+
+WORKDIR /app
+
+RUN apk add --no-cache curl dumb-init && \
+    addgroup -g 1001 -S nodejs && \
+    adduser -S nextjs -u 1001
+
+COPY --from=builder /app/apps/web/package.json ./
+COPY --from=builder /app/apps/web/.next/standalone ./
+COPY --from=builder /app/apps/web/.next/static ./.next/static
+COPY --from=builder /app/apps/web/public ./public
+
+EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+    CMD curl -f http://localhost:3000/health || exit 1
+
+USER nextjs
+
+ENTRYPOINT ["dumb-init", "--"]
+
+CMD ["node", "server.js"]

@@ -1,0 +1,218 @@
+groups:
+  - name: climateguard-alerts
+    interval: 30s
+    rules:
+      # API Availability
+      - alert: APIDown
+        expr: up{job="climateguard-api"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          service: api
+        annotations:
+          summary: "API service is down"
+          description: "ClimateGuard API has been unreachable for 2 minutes"
+
+      - alert: APIHighErrorRate
+        expr: |
+          (sum(rate(http_requests_total{job="climateguard-api",status=~"5.."}[5m]))
+           / sum(rate(http_requests_total{job="climateguard-api"}[5m]))) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+          service: api
+        annotations:
+          summary: "API error rate is high"
+          description: "API error rate is {{ $value | humanizePercentage }} (threshold: 5%)"
+
+      - alert: APIHighLatency
+        expr: |
+          histogram_quantile(0.99,
+            sum(rate(http_request_duration_seconds_bucket{job="climateguard-api"}[5m])) by (le)
+          ) > 1
+        for: 5m
+        labels:
+          severity: warning
+          service: api
+        annotations:
+          summary: "API response time is high"
+          description: "API p99 latency is {{ $value }}s (threshold: 1s)"
+
+      # Database
+      - alert: PostgreSQLDown
+        expr: pg_up{job="postgres-exporter"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: postgres
+        annotations:
+          summary: "PostgreSQL is down"
+          description: "PostgreSQL database is unreachable"
+
+      - alert: PostgreSQLSlowQueries
+        expr: |
+          pg_stat_statements_mean_time{query !~".*vacuum.*|.*autovacuum.*"} > 1000
+        for: 5m
+        labels:
+          severity: warning
+          service: postgres
+        annotations:
+          summary: "PostgreSQL slow query detected"
+          description: "Query has mean execution time of {{ $value }}ms"
+
+      - alert: PostgreSQLConnectionPoolExhausted
+        expr: |
+          pg_stat_activity_count / (pg_settings_max_connections * 0.9) > 1
+        for: 5m
+        labels:
+          severity: warning
+          service: postgres
+        annotations:
+          summary: "PostgreSQL connection pool nearly exhausted"
+          description: "{{ $value | humanizePercentage }} of max connections in use"
+
+      - alert: PostgreSQLDiskSpaceLow
+        expr: |
+          (pg_database_size_bytes / (node_filesystem_avail_bytes * 1000)) > 0.8
+        for: 5m
+        labels:
+          severity: warning
+          service: postgres
+        annotations:
+          summary: "PostgreSQL disk space running low"
+          description: "Database is using {{ $value | humanizePercentage }} of available disk"
+
+      # Redis
+      - alert: RedisDown
+        expr: up{job="redis-exporter"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: redis
+        annotations:
+          summary: "Redis is down"
+          description: "Redis cache server is unreachable"
+
+      - alert: RedisHighMemoryUsage
+        expr: |
+          (redis_memory_used_bytes / redis_memory_max_bytes) > 0.9
+        for: 5m
+        labels:
+          severity: warning
+          service: redis
+        annotations:
+          summary: "Redis memory usage is high"
+          description: "Redis is using {{ $value | humanizePercentage }} of max memory"
+
+      - alert: RedisEvictions
+        expr: rate(redis_evicted_keys_total[5m]) > 0
+        for: 2m
+        labels:
+          severity: warning
+          service: redis
+        annotations:
+          summary: "Redis is evicting keys"
+          description: "Redis is evicting {{ $value }} keys per second (memory pressure)"
+
+      # Node/System
+      - alert: HighCPUUsage
+        expr: |
+          (1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m]))) > 0.8
+        for: 5m
+        labels:
+          severity: warning
+          service: system
+        annotations:
+          summary: "High CPU usage detected"
+          description: "CPU usage is {{ $value | humanizePercentage }}"
+
+      - alert: HighMemoryUsage
+        expr: |
+          (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) > 0.85
+        for: 5m
+        labels:
+          severity: warning
+          service: system
+        annotations:
+          summary: "High memory usage detected"
+          description: "Memory usage is {{ $value | humanizePercentage }}"
+
+      - alert: DiskSpaceRunningOut
+        expr: |
+          (node_filesystem_avail_bytes{fstype!~"tmpfs|fuse.lxcfs"} /
+           node_filesystem_size_bytes{fstype!~"tmpfs|fuse.lxcfs"}) < 0.15
+        for: 5m
+        labels:
+          severity: warning
+          service: system
+        annotations:
+          summary: "Low disk space"
+          description: "Disk {{ $labels.device }} has only {{ $value | humanizePercentage }} free"
+
+      - alert: DiskIOHighUtilization
+        expr: |
+          rate(node_disk_io_time_seconds_total[5m]) > 0.8
+        for: 5m
+        labels:
+          severity: warning
+          service: system
+        annotations:
+          summary: "High disk I/O utilization"
+          description: "Disk I/O utilization is {{ $value | humanizePercentage }}"
+
+      # Container metrics
+      - alert: ContainerCrashLooping
+        expr: |
+          rate(container_last_seen{name=~"climateguard.*"}[5m]) > 1
+        for: 5m
+        labels:
+          severity: critical
+          service: docker
+        annotations:
+          summary: "Container is crash looping"
+          description: "Container {{ $labels.name }} is restarting frequently"
+
+      # Loki
+      - alert: LokiDown
+        expr: up{job="loki"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          service: loki
+        annotations:
+          summary: "Loki is down"
+          description: "Loki log aggregation service is unreachable"
+
+      # Web service
+      - alert: WebServiceDown
+        expr: up{job="web"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          service: web
+        annotations:
+          summary: "Web service is down"
+          description: "ClimateGuard web frontend is unreachable"
+
+      # nginx
+      - alert: NginxDown
+        expr: up{job="nginx"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          service: nginx
+        annotations:
+          summary: "nginx is down"
+          description: "nginx reverse proxy is unreachable"
+
+      - alert: NginxHighErrorRate
+        expr: |
+          (sum(rate(nginx_http_requests_total{status=~"5.."}[5m]))
+           / sum(rate(nginx_http_requests_total[5m]))) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+          service: nginx
+        annotations:
+          summary: "nginx error rate is high"
+          description: "Error rate is {{ $value | humanizePercentage }} (threshold: 5%)"

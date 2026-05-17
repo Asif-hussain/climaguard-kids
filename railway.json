@@ -1,0 +1,32 @@
+{
+  "$schema": "https://railway.app/config.schema.json",
+  "build": {
+    "builder": "dockerfile",
+    "context": "."
+  },
+  "deploy": {
+    "startCommand": "node apps/api/dist/main.js",
+    "healthcheck": {
+      "test": ["CMD", "curl", "-f", "http://localhost:3001/health"],
+      "interval": 30,
+      "timeout": 10,
+      "retries": 3,
+      "startPeriod": 40
+    },
+    "numReplicas": 2
+  },
+  "variables": {
+    "NODE_ENV": "production",
+    "LOG_LEVEL": "info"
+  },
+  "plugins": [
+    {
+      "source": "https://github.com/railway-app/plugins",
+      "name": "postgres"
+    },
+    {
+      "source": "https://github.com/railway-app/plugins",
+      "name": "redis"
+    }
+  ]
+}

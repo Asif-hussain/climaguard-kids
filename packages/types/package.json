@@ -1,0 +1,7 @@
+{
+  "name": "@climateguard/types",
+  "version": "1.0.0",
+  "description": "Shared type definitions",
+  "main": "index.ts",
+  "private": true
+}

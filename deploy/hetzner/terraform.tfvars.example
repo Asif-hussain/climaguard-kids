@@ -1,0 +1,39 @@
+# Hetzner Cloud Configuration
+
+# Hetzner Cloud Token (create at https://console.hetzner.cloud)
+hcloud_token = "YOUR_HETZNER_CLOUD_TOKEN"
+
+# Server configuration
+server_type         = "cx31"  # 2 vCPU, 4GB RAM, 40GB SSD
+ssh_public_key_path = "~/.ssh/id_rsa.pub"
+
+# Repository
+repo_url = "https://github.com/your-org/climateguard-kids.git"
+
+# Database Configuration
+db_password = "SECURE_POSTGRES_PASSWORD_HERE"
+
+# Redis Configuration
+redis_password = "SECURE_REDIS_PASSWORD_HERE"
+
+# JWT Configuration
+jwt_secret         = "LONG_RANDOM_JWT_SECRET_KEY_HERE"
+jwt_refresh_secret = "LONG_RANDOM_JWT_REFRESH_SECRET_HERE"
+
+# External APIs
+anthropic_api_key   = "sk-..."
+openweather_api_key = "YOUR_OPENWEATHER_API_KEY"
+
+# Monitoring
+sentry_api_dsn = "https://YOUR_SENTRY_DSN"
+
+# Grafana
+grafana_password = "SECURE_GRAFANA_PASSWORD"
+
+# AWS S3 Backups
+aws_access_key_id     = "YOUR_AWS_ACCESS_KEY_ID"
+aws_secret_access_key = "YOUR_AWS_SECRET_ACCESS_KEY"
+
+# Cloudflare DNS
+cloudflare_email   = "your-email@example.com"
+cloudflare_api_key = "YOUR_CLOUDFLARE_API_KEY"

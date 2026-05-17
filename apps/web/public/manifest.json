@@ -1,0 +1,117 @@
+{
+  "name": "ClimateGuard Kids",
+  "short_name": "ClimateGuard",
+  "description": "Real-time climate and health risk monitoring for children and communities",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#ffffff",
+  "theme_color": "#0066cc",
+  "prefer_related_applications": false,
+  "categories": ["health", "weather"],
+  "screenshots": [
+    {
+      "src": "/images/screenshot-narrow.png",
+      "sizes": "540x720",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/screenshot-wide.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/screenshot-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "View Alerts",
+      "short_name": "Alerts",
+      "description": "Check active health alerts",
+      "url": "/alerts",
+      "icons": [
+        {
+          "src": "/icons/alerts-icon.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Check Risk Map",
+      "short_name": "Risk Map",
+      "description": "View climate risk map",
+      "url": "/locations/map",
+      "icons": [
+        {
+          "src": "/icons/map-icon.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Ask AI Assistant",
+      "short_name": "AI Helper",
+      "description": "Chat with health copilot",
+      "url": "/copilot",
+      "icons": [
+        {
+          "src": "/icons/copilot-icon.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "share_target": {
+    "action": "/share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        {
+          "name": "media",
+          "accept": [
+            "image/*"
+          ]
+        }
+      ]
+    }
+  }
+}

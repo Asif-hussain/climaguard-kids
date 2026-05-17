@@ -1,0 +1,38 @@
+{
+  "title": "Dashboard",
+  "welcome": "Welcome back, {{name}}!",
+  "overview": "Quick Overview",
+  "riskAssessment": "Risk Assessment",
+  "activeAlerts": "Active Alerts",
+  "yourLocations": "Your Locations",
+  "recommendations": "Recommendations",
+  "statistics": "Statistics",
+  "charts": {
+    "temperatureTrend": "Temperature Trend",
+    "riskLevels": "Risk Levels by Age Group",
+    "alertsTimeline": "Alerts Timeline",
+    "aqiTrend": "Air Quality Index Trend"
+  },
+  "risks": {
+    "heat": "Heat Risk",
+    "dengue": "Dengue Risk",
+    "dehydration": "Dehydration Risk",
+    "aqi": "Air Quality Risk",
+    "flood": "Flood Risk",
+    "coldWave": "Cold Wave Risk"
+  },
+  "ageGroups": {
+    "infant": "Infants (0-2)",
+    "children": "Children (3-12)",
+    "adults": "Adults (13-65)",
+    "elderly": "Elderly (65+)"
+  },
+  "noData": "No data available",
+  "lastUpdated": "Last updated {{time}}",
+  "updateNow": "Update Now",
+  "emptyState": {
+    "title": "No locations added yet",
+    "description": "Add a location to get started with climate monitoring",
+    "action": "Add Location"
+  }
+}

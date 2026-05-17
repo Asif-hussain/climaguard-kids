@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  firstName    String
+  lastName     String
+  passwordHash String
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  locations    Location[]
+  alerts       Alert[]
+
+  @@index([email])
+}
+
+model Location {
+  id           String     @id @default(cuid())
+  name         String
+  city         String
+  country      String
+  latitude     Float
+  longitude    Float
+  climateZone  String     @default("Temperate")
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  userId       String
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  readings     ClimateReading[]
+  alerts       Alert[]
+
+  @@index([userId])
+}
+
+model ClimateReading {
+  id           String   @id @default(cuid())
+  temperature  Float
+  humidity     Float
+  windSpeed    Float?
+  aqi          Float?
+  pm25         Float?
+  weather      String?
+  fetchedAt    DateTime @default(now())
+
+  locationId   String
+  location     Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@index([locationId, fetchedAt])
+}
+
+model Alert {
+  id           String   @id @default(cuid())
+  title        String
+  message      String
+  severity     String   // low, moderate, high, critical
+  status       String   @default("active") // active, resolved
+  riskType     String   // heat, dengue, aqi, flood, cold, dehydration
+  isRead       Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  locationId   String
+  location     Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([locationId])
+}

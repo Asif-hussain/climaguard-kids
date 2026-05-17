@@ -1,0 +1,43 @@
+{
+  "app": {
+    "name": "Kinga ya Tabia",
+    "description": "Ufuatiliaji wa muda halisi wa tabia nchi na hatari za afya kwa watoto",
+    "tagline": "Kulinda watoto kutokana na hatari za tabia"
+  },
+  "navigation": {
+    "dashboard": "Dashibodi",
+    "alerts": "Arifa",
+    "locations": "Maeneo",
+    "guidance": "Mwongozo",
+    "school": "Shule",
+    "copilot": "Msaada wa AI",
+    "settings": "Mipango",
+    "profile": "Profili",
+    "logout": "Ondoka"
+  },
+  "common": {
+    "loading": "Inapakia...",
+    "error": "Hitilafu",
+    "success": "Imefaulu",
+    "warning": "Onyo",
+    "info": "Habari",
+    "save": "Hifadhi",
+    "cancel": "Kataa",
+    "delete": "Futa",
+    "edit": "Hariri",
+    "back": "Nyuma",
+    "next": "Inayofuata",
+    "previous": "Iliyotangulia",
+    "confirm": "Thibitisha",
+    "close": "Funga",
+    "add": "Ongeza",
+    "remove": "Ondoa",
+    "search": "Tafuta",
+    "filter": "Kuchuja",
+    "clear": "Safisha",
+    "refresh": "Refresh",
+    "offline": "Hakuna",
+    "online": "Mtandaoni",
+    "retry": "Jaribu Tena"
+  }
+}
